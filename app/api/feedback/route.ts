@@ -7,8 +7,8 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   let b: any;
   try { b = await req.json(); } catch { return NextResponse.json({ error: "bad request" }, { status: 400 }); }
-  const rating = Math.max(1, Math.min(5, Number(b?.rating) || 0));
-  if (!rating) return NextResponse.json({ error: "rating required" }, { status: 400 });
+  const rating = Math.round(Number(b?.rating));
+  if (!(rating >= 1 && rating <= 5)) return NextResponse.json({ error: "rating required" }, { status: 400 });
   const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\r\n]+/g, " ").slice(0, n);
   const entry = {
     t: new Date().toISOString(),
