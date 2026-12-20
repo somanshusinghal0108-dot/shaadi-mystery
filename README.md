@@ -11,7 +11,9 @@ npm run dev                   # http://localhost:3000
 Without a key the game runs on the built-in case-file engine (same RAG retrieval, scripted in-character answers).
 
 ## Deploy (Vercel)
-Push to GitHub, import in Vercel, add `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`) as environment variables.
+Push to GitHub, import in Vercel, add `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`) in Project Settings, Environment Variables (Production), then redeploy.
+Check it: open `/api/status`. `{"ai":true}` means the key is set; the welcome screen shows "AI on", and `/api/ask` answers carry `"mode":"ai"`. If the key is set but answers still say `"mode":"engine"`, look in the Vercel logs for `[askClaude] Anthropic API <status>` lines.
+Notes: Claude 5 models reject `temperature`/`top_p`/`top_k`, so the game sends none. The default model is `claude-haiku-5-5` with thinking off. `ANTHROPIC_BASE_URL` can point the game at a test server.
 
 ## How the AI works (matches the MVP doc)
 1. `app/api/ask` receives suspect + question + recent history.
