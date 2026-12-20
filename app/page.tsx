@@ -358,8 +358,6 @@ function Welcome({ save, aiOn, timerOn, setTimerOn, onStart, onCase, loading }: 
         <a href="/play" className="mt-3 block w-full rounded-2xl border border-gold/60 bg-gradient-to-r from-amber-500/20 to-rose-500/20 py-4 text-center text-lg font-semibold text-gold">🎮 Play 3D Open-World Mode</a>
         <a href="/feedback" className="mt-3 block w-full rounded-2xl border border-white/30 py-3 text-center text-base font-semibold text-white">📝 Give feedback (1 minute)</a>
         <a href="/lastguest" className="mt-3 block w-full rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 py-4 text-center text-lg font-bold text-white">🎬 THE LAST GUEST · 45-min thriller</a>
-        <a href="/doctor" className="mt-3 block w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-cyan-500 py-4 text-center text-lg font-bold text-white">🚑 DOCTOR DRIVING · ambulance rush</a>
-        <a href="/drive" className="mt-3 block w-full rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-500 py-4 text-center text-lg font-bold text-white">🚗 CITY DRIVING SCHOOL · parking & missions</a>
         <div className="mt-2 flex items-center justify-between text-xs text-white/60">
           <span>🏆 Best run: <b className="text-gold">{save.best || "—"}</b></span>
           <button onClick={() => setTimerOn(!timerOn)} className="flex items-center gap-2"><span>Speed bonus</span><span className={`relative h-5 w-9 rounded-full transition ${timerOn ? "bg-rani" : "bg-white/20"}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${timerOn ? "left-[18px]" : "left-0.5"}`} /></span></button>
