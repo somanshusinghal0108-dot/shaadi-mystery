@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCase } from "@/lib/cases";
-import { askClaude, buildSystemPrompt, countPressure, engineAnswer, findClues, guardAnswer, retrieve } from "@/lib/engine";
+import { askClaude, buildSystemPrompt, countPressure, engineAnswer, findClues, guardAnswer, isOffTopic, retrieve } from "@/lib/engine";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -22,18 +22,19 @@ export async function POST(req: Request) {
   // 1) Retrieval: only facts THIS suspect knows that match the question
   const names = c.suspects.filter((x) => x.id !== s.id).flatMap((x) => x.name.toLowerCase().split(/\s+/));
   const hits = retrieve(s, question, press, careful, names);
-  const promptFacts = hits.slice(0, 4).map((h) => h.fact);
+  const offTopic = isOffTopic(question, hits, names);
+  const promptFacts = offTopic ? [] : hits.slice(0, 4).map((h) => h.fact);
   const alibi = s.facts.find((f) => f.tags.includes("alibi") && !f.slip);
-  if (alibi && !promptFacts.includes(alibi)) promptFacts.push(alibi);
+  if (!offTopic && alibi && !promptFacts.includes(alibi)) promptFacts.push(alibi);
 
   // 2) AI answer (Claude) with graceful fallback to the case-file engine
   let answer = "";
   let usedIds: string[] = [];
   let mode: "ai" | "engine" = "engine";
-  const ai = await askClaude({ system: buildSystemPrompt(c, s, promptFacts, careful), history, question });
+  const ai = await askClaude({ system: buildSystemPrompt(c, s, promptFacts, careful, offTopic), history, question });
   if (ai) {
     answer = ai.answer;
-    usedIds = ai.used.filter((id) => promptFacts.some((f) => f.id === id));
+    usedIds = offTopic ? [] : ai.used.filter((id) => promptFacts.some((f) => f.id === id));
     mode = "ai";
   } else {
     const e = engineAnswer(s, question, press, careful, names);

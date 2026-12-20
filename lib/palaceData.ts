@@ -235,11 +235,11 @@ Rewrite it in ${name}'s own voice in 1 to 3 short spoken sentences (Indian Engli
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", signal: ctrl.signal,
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5", max_tokens: 200, temperature: 0.9, system, messages: [{ role: "user", content: question }] }),
+      body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5", max_tokens: 200, ...(/haiku/i.test(process.env.ANTHROPIC_MODEL || "haiku") ? { thinking: { type: "disabled" } } : {}), system, messages: [{ role: "user", content: question }] }),
     });
     if (!res.ok) return null;
     const data = await res.json();
-    const text: string = (data?.content?.[0]?.text ?? "").trim().replace(/^["']|["']$/g, "");
+    const text: string = ((Array.isArray(data?.content) ? data.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("")).trim().replace(/^["']|["']$/g, "");
     return text && text.length < 500 ? text : null;
   } catch { return null; } finally { clearTimeout(timer); }
 }
