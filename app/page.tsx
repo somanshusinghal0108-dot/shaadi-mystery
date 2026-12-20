@@ -224,7 +224,7 @@ export default function Game() {
             {/* header */}
             <header className="safe-t px-4 pb-2">
               <div className="flex items-center justify-between gap-2">
-                <button onClick={() => { if (confirm("Leave this investigation? Progress will be lost.")) setPhase("welcome"); }} className="grid h-9 w-9 place-items-center rounded-full glass text-lg" aria-label="Quit">✕</button>
+                <button onClick={() => { if (confirm("Leave this investigation? Progress will be lost.")) setPhase("welcome"); }} className="tap grid h-11 w-11 place-items-center rounded-full glass text-lg" aria-label="Quit">✕</button>
                 <div className="min-w-0 flex-1 text-center">
                   <div className="text-[10px] uppercase tracking-[.22em] text-gold/80">Case {cd.id} · {cd.occasion}</div>
                   <div className="font-display truncate text-lg leading-tight gold-text">{cd.title}</div>
@@ -243,7 +243,7 @@ export default function Game() {
             <div className="mx-4 mb-2 grid grid-cols-2 gap-1 rounded-2xl glass p-1 text-sm font-semibold">
               {["Suspects", "Notebook"].map((t, i) => (
                 <button key={t} onClick={() => { setTab(i); if (i === 1) setNewClue(false); const el = document.getElementById("pager"); el?.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); }}
-                  className={`relative rounded-xl py-2 transition ${tab === i ? "btn-gold" : "text-white/70"}`}>
+                  className={`relative min-h-[44px] rounded-xl py-2 transition ${tab === i ? "btn-gold" : "text-white/70"}`}>
                   {i === 0 ? "🕵️ Suspects" : "📓 Notebook"}{i === 1 && clues.length > 0 && <span className={`ml-1.5 rounded-full px-1.5 text-[10px] ${tab === 1 ? "bg-black/20" : "bg-rani text-white"}`}>{clues.length}</span>}
                   {i === 1 && newClue && tab !== 1 && <span className="absolute right-3 top-1.5 h-2 w-2 animate-ping rounded-full bg-rani" />}
                 </button>
@@ -392,7 +392,7 @@ function Welcome({ save, aiOn, timerOn, setTimerOn, onStart, onCase, loading }: 
             );
           })}
         </div>
-        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-white/45"><Diya size={18} />{aiOn === null ? "Checking AI…" : aiOn ? "Suspects powered by Claude" : "Suspects powered by the built-in case-file engine"}</div>
+        <div className="mt-6 flex items-center justify-center gap-2 text-[11px] text-white/45"><Diya size={18} /><span className={`inline-block h-2 w-2 rounded-full ${aiOn ? "bg-emerald-400" : "bg-white/35"}`} aria-hidden />{aiOn === null ? "Checking…" : aiOn ? "AI on · suspects powered by Claude" : "Scripted mode · built-in case-file engine"}</div>
       </div>
     </div>
   );
@@ -451,36 +451,36 @@ function ChatSheet({ s, cd, msgs, pending, speaking, left, detectorUsed, onAsk, 
     });
   };
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs.length, pending]);
-  const chips = [`Where were you at ${cd.timeLabel}?`, "What did you see?", "Who looks suspicious?", ...s.suggested, "Are you lying to me?"];
+  const chips = [`Where were you around ${cd.timeLabel}?`, "What did you see?", "Who looks suspicious?", ...s.suggested, "Are you lying to me?"];
   const send = (q: string) => { if (!q.trim() || pending || left <= 0) return; unlockVoice(); onAsk(q); setText(""); };
   return (
     <div className="slideup absolute inset-0 z-40 flex flex-col bg-[#1a0520]/97 backdrop-blur-xl">
       <div className="safe-t flex items-center gap-3 border-b border-white/10 px-3 pb-2">
-        <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full glass text-lg" aria-label="Back">‹</button>
-        <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-b from-white/20 to-white/5 ring-2 ring-gold/60"><Face sid={s.id} look={s.look} size={56} talking={speaking || pending} uid={`c${s.id}`} /></div>
+        <button onClick={onClose} className="tap grid h-11 w-11 place-items-center rounded-full glass text-xl" aria-label="Back">‹</button>
+        <div className="chat-face grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-b from-white/20 to-white/5 ring-2 ring-gold/60"><Face sid={s.id} look={s.look} size={56} talking={speaking || pending} uid={`c${s.id}`} /></div>
         <div className="min-w-0 flex-1"><div className="font-display text-lg leading-tight gold-text">{s.name}</div><div className="truncate text-[11px] text-white/60">{s.role}{(() => { const lm = [...msgs].reverse().find((x) => x.role === "s" && x.mood)?.mood; return lm ? <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${lm === "cornered" ? "bg-rose-600/80" : lm === "nervous" ? "bg-amber-500/80 text-black" : "bg-emerald-600/70"}`}>{lm === "cornered" ? "😰 cornered" : lm === "nervous" ? "😬 nervous" : "😌 calm"}</span> : null; })()}</div></div>
-        <button onClick={() => setVoiceOnly(!voiceOnly)} className={`grid h-9 shrink-0 place-items-center rounded-full px-2.5 text-[11px] font-bold ${hide ? "glass" : "bg-gold/90 text-black"}`} aria-label="Toggle text">{hide ? "🔊 Voice" : "Aa Text"}</button>
-        <div className="text-right text-[11px] leading-tight text-white/60"><b className={left <= 3 ? "text-rani" : "text-gold"}>{left}</b> left<br /><button onClick={onAccuse} className="mt-0.5 font-semibold text-rani">Accuse ⚖️</button></div>
+        <button onClick={() => setVoiceOnly(!voiceOnly)} className={`tap grid h-11 shrink-0 place-items-center rounded-full px-3 text-xs font-bold ${hide ? "glass" : "bg-gold/90 text-black"}`} aria-label="Toggle text">{hide ? "🔊 Voice" : "Aa Text"}</button>
+        <div className="text-right text-xs leading-tight text-white/60"><b className={left <= 3 ? "text-rani" : "text-gold"}>{left}</b> left<br /><button onClick={onAccuse} className="tap -mr-1 px-1 font-semibold text-rani">Accuse ⚖️</button></div>
       </div>
-      <div className="noscroll flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div className="chat-body noscroll flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {msgs.length === 0 && <div className="glass fadein mx-auto max-w-[85%] rounded-2xl p-3 text-center text-xs text-white/65">You're face to face with <b className="text-gold">{s.name}</b>. Tap the mic and just talk. They'll answer out loud. Each question costs 50 points.</div>}
         {msgs.map((m) => (
           <div key={m.id} className={`fadein flex ${m.role === "p" ? "justify-end" : "justify-start gap-2"}`}>
             {m.role === "s" && <div className="mt-auto h-8 w-8 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-gold/40"><Face sid={s.id} look={s.look} size={32} uid={`m${m.id}${s.id}`} /></div>}
-            <div className="max-w-[80%]">
+            <div className="chat-msg max-w-[80%]">
               {m.role === "s" && hide ? (
-                <button onClick={() => onReplay(m.text, m.mood)} className="bubble-suspect flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm active:scale-95">
+                <button onClick={() => onReplay(m.text, m.mood)} className="bubble-suspect chat-text flex min-h-[44px] items-center gap-2.5 rounded-2xl px-3.5 py-2.5 active:scale-95">
                   <span className="flex h-4 items-end gap-[3px]">{[0, 1, 2, 3, 4].map((i) => <span key={i} className="vbar" style={{ animationDelay: `${i * 0.1}s`, animationPlayState: speaking && m.id === msgs[msgs.length - 1].id ? "running" : "paused" }} />)}</span>
                   <span className="text-white/80">{speaking && m.id === msgs[msgs.length - 1].id ? "Speaking…" : "Tap to replay"}</span>
                 </button>
-              ) : <div className={`rounded-2xl px-3.5 py-2.5 text-sm leading-snug ${m.role === "p" ? "bubble-player" : "bubble-suspect"}`}>{m.text}</div>}
+              ) : <div className={`chat-text rounded-2xl px-3.5 py-2.5 leading-snug ${m.role === "p" ? "bubble-player" : "bubble-suspect"}`}>{m.text}</div>}
               {m.role === "s" && m.check && (
                 <div className={`pop mt-1.5 rounded-xl px-3 py-1.5 text-[11px] font-semibold ${m.check.verdict === "lie" ? "bg-rose-600/80" : m.check.verdict === "truth" ? "bg-emerald-600/80" : "bg-white/15"}`}>
                   {m.check.verdict === "lie" ? "🚨 " : m.check.verdict === "truth" ? "✅ " : "🔍 "}{m.check.note}
                 </div>
               )}
               {m.role === "s" && !m.check && !detectorUsed && m.factIds !== undefined && m.id === msgs[msgs.length - 1].id && (
-                <button onClick={() => onDetect(m)} className="mt-1.5 rounded-full border border-gold/50 px-2.5 py-1 text-[11px] text-gold active:scale-95">🔍 Use Lie Detector (once per case)</button>
+                <button onClick={() => onDetect(m)} className="tap mt-1.5 rounded-full border border-gold/50 px-3.5 text-xs text-gold active:scale-95">🔍 Use Lie Detector (once per case)</button>
               )}
             </div>
           </div>
@@ -493,18 +493,18 @@ function ChatSheet({ s, cd, msgs, pending, speaking, left, detectorUsed, onAsk, 
           <button onClick={onAccuse} className="btn-primary w-full rounded-2xl py-3.5 text-base">No questions left. Make your accusation ⚖️</button>
         ) : (
           <>
-            <div className="noscroll -mx-3 mb-2 flex gap-2 overflow-x-auto px-3">{chips.map((c) => <button key={c} disabled={pending} onClick={() => send(c)} className="glass shrink-0 rounded-full px-3 py-1.5 text-xs text-white/85 active:scale-95 disabled:opacity-50">{c}</button>)}</div>
+            <div className="chat-chips noscroll -mx-3 mb-2 flex gap-2 overflow-x-auto px-3">{chips.map((c) => <button key={c} disabled={pending} onClick={() => send(c)} className="chip glass shrink-0 rounded-full px-4 text-sm text-white/90 active:scale-95 disabled:opacity-50">{c}</button>)}</div>
             {(mic || micErr) && <div className="mb-2 rounded-xl bg-black/30 px-3 py-2 text-center text-xs text-white/80">{mic ? (heard ? `“${heard}”` : "Listening… ask your question") : micErr}</div>}
             {stt && !typing ? (
               <div className="flex items-center gap-3 pb-1">
-                <button onClick={() => setTyping(true)} className="glass grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg" aria-label="Type instead">⌨️</button>
+                <button onClick={() => setTyping(true)} className="tap glass grid h-12 w-12 shrink-0 place-items-center rounded-full text-lg" aria-label="Type instead">⌨️</button>
                 <button onClick={toggleMic} disabled={pending} className={`btn-primary flex-1 rounded-full py-3.5 text-base disabled:opacity-50 ${mic ? "mic-live" : ""}`}>{pending ? "…thinking" : mic ? "⏹ Tap when done" : `🎙️ Tap & ask ${s.name.split(" ")[0]}`}</button>
               </div>
             ) : (
             <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="flex gap-2">
-              {stt && <button type="button" onClick={() => setTyping(false)} className="glass grid h-12 w-12 shrink-0 place-items-center self-center rounded-full text-lg" aria-label="Use voice">🎙️</button>}
-              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={`Ask ${s.name.split(" ")[0]} anything…`} className="min-w-0 flex-1 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-[16px] text-white placeholder:text-white/40 outline-none focus:border-gold/70" />
-              <button disabled={pending || !text.trim()} className="btn-gold rounded-2xl px-5 text-lg disabled:opacity-40" aria-label="Send">➤</button>
+              {stt && <button type="button" onClick={() => setTyping(false)} className="tap glass grid h-12 w-12 shrink-0 place-items-center self-center rounded-full text-lg" aria-label="Use voice">🎙️</button>}
+              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={`Ask ${s.name.split(" ")[0]} anything…`} className="min-h-[48px] min-w-0 flex-1 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-[16px] text-white placeholder:text-white/40 outline-none focus:border-gold/70" />
+              <button disabled={pending || !text.trim()} className="btn-gold min-h-[48px] min-w-[48px] rounded-2xl px-5 text-lg disabled:opacity-40" aria-label="Send">➤</button>
             </form>
             )}
           </>
